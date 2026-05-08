@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Abhideep Anilkumar — Computer Animation & VFX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Special+Elite&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Oswald:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #f2ead8;
+      --paper: #ede3c8;
+      --paper2: #e6d9b8;
+      --ink: #1c1208;
+      --muted: #6b5c3e;
+      --border: rgba(60,40,10,0.22);
+      --red: #c0280a;
+      --green: #1e5c2e;
+      --gold: #8a6010;
+      --blue: #1a3a6e;
+      --stamp: #b04010;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Courier Prime', monospace;
+      overflow-x: hidden;
+      cursor: none;
+    }
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: repeating-linear-gradient(0deg, rgba(60,40,10,0.025) 0px, rgba(60,40,10,0.025) 1px, transparent 1px, transparent 4px);
+      pointer-events: none; z-index: 9990;
+    }
+    body::after {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.07'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 9989; opacity: 0.6;
+    }
+    .cursor { position: fixed; width: 8px; height: 8px; background: var(--red); pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); transition: width 0.2s, height 0.2s; }
+    .cursor-ring { position: fixed; width: 32px; height: 32px; border: 2px solid rgba(192,40,10,0.5); pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: width 0.25s, height 0.25s; }
+
+    /* THICK RULES */
+    .thick-rule { border: none; height: 3px; background: var(--ink); opacity: 0.85; margin: 0; }
+    .thin-rule { border: none; height: 1px; background: var(--ink); opacity: 0.3; margin: 0; }
+    .double-rule { border: none; height: 0; border-top: 3px solid var(--ink); border-bottom: 1px solid var(--ink); padding-top: 3px; opacity: 0.7; }
+
+    /* NAV */
+    nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; background: var(--bg); border-bottom: 3px solid var(--ink); }
+    .nav-masthead-top { background: var(--ink); color: var(--bg); text-align: center; padding: 4px 0; font-family: 'Courier Prime', monospace; font-size: 9px; letter-spacing: 0.35em; text-transform: uppercase; }
+    .nav-main { display: flex; align-items: center; justify-content: space-between; padding: 10px 48px; }
+    .nav-logo { font-family: 'Abril Fatface', serif; font-size: 22px; color: var(--ink); text-transform: uppercase; line-height: 1; }
+    .nav-logo span { display: block; font-family: 'Courier Prime', monospace; font-size: 9px; letter-spacing: 0.3em; color: var(--muted); margin-top: 2px; text-transform: uppercase; }
+    .nav-links { display: flex; gap: 32px; }
+    .nav-links a { font-family: 'Oswald', sans-serif; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink); text-decoration: none; border-bottom: 1px solid transparent; transition: color 0.15s, border-color 0.15s; }
+    .nav-links a:hover { color: var(--red); border-bottom-color: var(--red); }
+
+    /* HERO */
+    .hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 48px 72px; position: relative; overflow: hidden; background: var(--bg); margin-top: 74px; }
+    .hero-bg { position: absolute; inset: 0; background: radial-gradient(ellipse 60% 50% at 70% 30%, rgba(192,40,10,0.04) 0%, transparent 70%), radial-gradient(ellipse 50% 60% at 15% 80%, rgba(138,96,16,0.04) 0%, transparent 70%); }
+    .hero-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(60,40,10,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(60,40,10,0.05) 1px, transparent 1px); background-size: 60px 60px; mask-image: radial-gradient(ellipse at 50% 50%, black 20%, transparent 75%); }
+    .hero-vol { position: absolute; top: 24px; left: 48px; font-family: 'Courier Prime', monospace; font-size: 10px; letter-spacing: 0.2em; color: var(--muted); text-transform: uppercase; }
+    .hero-date-bar { position: absolute; top: 24px; right: 48px; font-family: 'Courier Prime', monospace; font-size: 10px; letter-spacing: 0.2em; color: var(--muted); text-transform: uppercase; text-align: right; }
+    .hero-edition { font-family: 'Special Elite', cursive; font-size: 11px; letter-spacing: 0.25em; color: var(--red); text-transform: uppercase; margin-bottom: 20px; display: flex; align-items: center; gap: 12px; }
+    .hero-edition::before { content: '★'; color: var(--red); }
+    .hero h1 { font-family: 'Abril Fatface', serif; font-size: clamp(64px, 9vw, 140px); font-weight: 400; line-height: 0.88; letter-spacing: -0.02em; position: relative; z-index: 1; text-transform: uppercase; }
+    .hero h1 .italic-word { font-family: 'Special Elite', cursive; color: var(--red); display: inline-block; transform: rotate(-1.5deg); font-size: 0.85em; }
+    .hero-sub { margin-top: 36px; display: flex; align-items: flex-end; gap: 48px; }
+    .hero-desc { max-width: 380px; font-size: 14px; line-height: 1.75; color: var(--muted); }
+    .hero-stamp { margin-left: auto; width: 100px; height: 100px; border: 3px solid var(--stamp); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--stamp); font-family: 'Oswald', sans-serif; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; text-align: center; transform: rotate(12deg); opacity: 0.75; line-height: 1.4; padding: 8px; }
+
+    /* SECTIONS */
+    section { padding: 80px 48px; position: relative; }
+    .section-label { font-family: 'Oswald', sans-serif; font-size: 9px; letter-spacing: 0.4em; text-transform: uppercase; color: var(--bg); background: var(--ink); padding: 4px 14px; display: inline-block; margin-bottom: 20px; }
+    .section-label.red { background: var(--red); }
+    .section-label.gold { background: var(--gold); }
+    .section-label.green { background: var(--green); }
+    .section-title { font-family: 'Abril Fatface', serif; font-size: clamp(38px, 4.5vw, 60px); font-weight: 400; line-height: 1.05; text-transform: uppercase; }
+
+    /* ABOUT */
+    .about { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; }
+    .about-text p { font-size: 14px; line-height: 1.85; color: var(--muted); margin-bottom: 18px; }
+    .about-text p strong { color: var(--ink); font-weight: 700; }
+    .skills-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-top: 8px; }
+    .skill-chip { background: var(--paper2); border: 1px solid var(--border); padding: 12px 14px; font-family: 'Courier Prime', monospace; font-size: 11px; color: var(--muted); transition: background 0.2s, color 0.2s; }
+    .skill-chip:hover { background: var(--ink); color: var(--bg); }
+    .skill-chip span { display: block; font-size: 16px; margin-bottom: 4px; }
+
+    /* ORNAMENT */
+    .ornament { text-align: center; padding: 16px 48px; font-size: 12px; letter-spacing: 0.4em; position: relative; }
+    .ornament::before, .ornament::after { content: ''; position: absolute; top: 50%; left: 48px; right: 48px; height: 1px; background: var(--border); }
+    .ornament span { background: var(--bg); padding: 0 20px; position: relative; z-index: 1; color: var(--muted); }
+
+    /* WORK HEADER */
+    .work-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 56px; }
+    .work-count { font-family: 'Courier Prime', monospace; font-size: 10px; letter-spacing: 0.2em; color: var(--muted); text-align: right; max-width: 200px; }
+
+    /* PROJECT BLOCK */
+    .project-block { border: 2px solid var(--ink); margin-bottom: 2px; background: var(--paper); position: relative; overflow: hidden; }
+    .project-block::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at var(--mx,50%) var(--my,50%), rgba(192,40,10,0.04) 0%, transparent 60%); opacity: 0; transition: opacity 0.4s; pointer-events: none; }
+    .project-block:hover::before { opacity: 1; }
+    .project-headline-bar { background: var(--ink); color: var(--bg); padding: 12px 32px; display: flex; align-items: center; justify-content: space-between; }
+    .project-num-tag { font-family: 'Courier Prime', monospace; font-size: 10px; letter-spacing: 0.25em; opacity: 0.6; }
+    .project-type-stamp { font-family: 'Oswald', sans-serif; font-size: 9px; letter-spacing: 0.3em; text-transform: uppercase; border: 1px solid rgba(255,255,255,0.4); padding: 3px 10px; }
+    .project-type-stamp.favour { border-color: rgba(200,240,96,0.4); color: rgb(200,240,140); }
+    .project-type-stamp.personal { border-color: rgba(96,200,240,0.4); color: rgb(140,210,240); }
+
+    .project-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+    .project-layout.reverse .project-content { order: 2; border-right: none; border-left: 1px solid var(--border); }
+    .project-layout.reverse .project-visual { order: 1; }
+    .project-content { padding: 40px; border-right: 1px solid var(--border); display: flex; flex-direction: column; }
+    .project-kicker { font-family: 'Oswald', sans-serif; font-size: 9px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--red); margin-bottom: 8px; }
+    .project-title { font-family: 'Abril Fatface', serif; font-size: clamp(28px, 3vw, 42px); font-weight: 400; line-height: 1.05; text-transform: uppercase; margin-bottom: 20px; }
+    .project-body { font-size: 13.5px; line-height: 1.82; color: var(--muted); margin-bottom: 16px; }
+    .project-body strong { color: var(--ink); font-weight: 700; }
+    .project-note { font-family: 'Special Elite', cursive; font-size: 12px; color: var(--green); margin-bottom: 24px; padding-left: 12px; border-left: 2px solid var(--green); }
+    .project-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 20px; border-top: 1px solid var(--border); }
+    .detail-tag { font-family: 'Courier Prime', monospace; font-size: 10px; letter-spacing: 0.08em; border: 1px solid var(--border); color: var(--muted); padding: 4px 10px; background: var(--bg); }
+
+    .project-visual { width: 100%; height: 100%; min-height: 360px; overflow: hidden; position: relative; }
+    .project-visual img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.6s ease; filter: sepia(8%) contrast(1.05); }
+    .project-visual:hover img { transform: scale(1.04); }
+    .project-visual-placeholder { width: 100%; height: 100%; background: var(--paper2); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+
+    /* NEW SUB-SECTIONS */
+    .project-subsections { display: grid; grid-template-columns: 1fr 1fr 1fr; border-top: 2px solid var(--ink); }
+    .project-sub { padding: 28px 30px; border-right: 1px solid var(--border); }
+    .project-sub:last-child { border-right: none; }
+    .sub-label { font-family: 'Oswald', sans-serif; font-size: 8px; letter-spacing: 0.4em; text-transform: uppercase; color: var(--bg); padding: 3px 10px; display: inline-block; margin-bottom: 12px; }
+    .sub-label.validate { background: var(--blue); }
+    .sub-label.bts { background: var(--green); }
+    .sub-label.outcomes { background: var(--red); }
+    .sub-title { font-family: 'Abril Fatface', serif; font-size: 15px; text-transform: uppercase; margin-bottom: 10px; color: var(--ink); }
+    .sub-body { font-family: 'Courier Prime', monospace; font-size: 12px; line-height: 1.75; color: var(--muted); }
+    .sub-body strong { color: var(--ink); }
+    .sub-list { list-style: none; padding: 0; margin: 0; }
+    .sub-list li { font-family: 'Courier Prime', monospace; font-size: 12px; line-height: 1.7; color: var(--muted); padding-left: 16px; position: relative; margin-bottom: 4px; }
+    .sub-list li::before { content: '→'; position: absolute; left: 0; color: var(--red); font-size: 11px; }
+
+    /* ANIMATED SCENES */
+    .scene-grass { width: 100%; height: 100%; background: linear-gradient(180deg, #0d1a0d 0%, #0a160a 50%, #060e06 100%); position: relative; overflow: hidden; }
+    .scene-grass .floor { position: absolute; bottom: 0; left: 0; right: 0; height: 45%; background: linear-gradient(180deg, #1a3a1a, #0d1f0d); border-radius: 60% 60% 0 0 / 20% 20% 0 0; }
+    .scene-grass .glow-ball { position: absolute; top: 20%; left: 50%; transform: translateX(-50%); width: 80px; height: 80px; border-radius: 50%; background: radial-gradient(circle, rgba(100,255,100,0.9), rgba(50,200,50,0.3), transparent 70%); animation: float 3s ease-in-out infinite; filter: blur(2px); }
+    @keyframes float { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(-12px)} }
+    .scene-grass .blade { position: absolute; bottom: 42%; width: 3px; background: linear-gradient(to top, #2a5a2a, #5aff5a); border-radius: 2px 2px 0 0; transform-origin: bottom center; animation: sway 2s ease-in-out infinite; }
+    @keyframes sway { 0%,100%{transform:rotate(-5deg)} 50%{transform:rotate(5deg)} }
+    .scene-grass .particle { position: absolute; border-radius: 50%; background: rgba(120,255,120,0.6); animation: rise linear infinite; }
+    @keyframes rise { 0%{transform:translateY(0) scale(1);opacity:0.6} 100%{transform:translateY(-200px) scale(0);opacity:0} }
+    .scene-label { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); font-family: 'Courier Prime', monospace; font-size: 9px; letter-spacing: 0.2em; color: rgba(100,255,100,0.5); text-transform: uppercase; }
+    .scene-city { width: 100%; height: 100%; background: linear-gradient(180deg, #030610 0%, #050b1e 60%, #080818 100%); position: relative; overflow: hidden; }
+    .scene-city .building { position: absolute; bottom: 0; background: #0c0c1a; border-top: 1px solid rgba(96,200,240,0.3); }
+    .scene-city .window { position: absolute; background: rgba(96,200,240,0.7); border-radius: 1px; animation: blink 3s ease-in-out infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+    .scene-city .neon-line { position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: linear-gradient(to right, transparent, #60c8f0, #f060a8, transparent); animation: neonPulse 2s ease-in-out infinite; }
+    @keyframes neonPulse { 0%,100%{opacity:0.4} 50%{opacity:1} }
+    .scene-city .rain { position: absolute; top: 0; left: 0; right: 0; bottom: 0; }
+    .scene-city .raindrop { position: absolute; width: 1px; background: linear-gradient(to bottom, transparent, rgba(96,200,240,0.4)); animation: fall linear infinite; }
+    @keyframes fall { 0%{transform:translateY(-20px)} 100%{transform:translateY(400px)} }
+    .scene-city .label { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); font-family: 'Courier Prime', monospace; font-size: 9px; letter-spacing: 0.2em; color: rgba(96,200,240,0.5); text-transform: uppercase; }
+
+    /* GALLERY */
+    .gallery-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 40px; }
+    .gallery-filter { display: flex; gap: 2px; }
+    .filter-btn { font-family: 'Courier Prime', monospace; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; border: 1px solid var(--border); background: transparent; color: var(--muted); padding: 7px 16px; cursor: none; transition: all 0.15s; }
+    .filter-btn.active, .filter-btn:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+    .gallery-masonry { columns: 3; column-gap: 2px; }
+    .gallery-item { break-inside: avoid; margin-bottom: 2px; position: relative; overflow: hidden; border: 1px solid var(--border); background: var(--paper); cursor: none; transition: border-color 0.3s; }
+    .gallery-item:hover { border-color: var(--ink); }
+    .gallery-item img, .gallery-item video { width: 100%; display: block; transition: transform 0.5s ease; filter: sepia(8%) contrast(1.04); }
+    .gallery-item video { max-height: 420px; object-fit: cover; }
+    .gallery-item:hover img, .gallery-item:hover video { transform: scale(1.04); }
+    .gallery-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(28,18,8,0.9) 0%, transparent 55%); opacity: 0; transition: opacity 0.3s; display: flex; flex-direction: column; justify-content: flex-end; padding: 18px; }
+    .gallery-item:hover .gallery-overlay { opacity: 1; }
+    .gallery-overlay-title { font-family: 'Abril Fatface', serif; font-size: 16px; margin-bottom: 3px; color: var(--bg); }
+    .gallery-overlay-sub { font-family: 'Courier Prime', monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(230,210,170,0.8); }
+    .gallery-badge { position: absolute; top: 10px; right: 10px; font-family: 'Courier Prime', monospace; font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; background: var(--bg); border: 1px solid var(--border); color: var(--muted); padding: 3px 9px; }
+    .gallery-badge.video-badge { color: var(--green); border-color: var(--green); }
+
+    /* PROCESS */
+    .process { background: var(--paper2); border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+    .process-inner { max-width: 960px; margin: 0 auto; }
+    .process-title { font-family: 'Abril Fatface', serif; font-size: clamp(38px, 4.5vw, 60px); text-transform: uppercase; margin-bottom: 48px; text-align: center; }
+    .process-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; }
+    .process-step { padding: 28px 22px; border: 1px solid var(--border); background: var(--bg); text-align: center; transition: background 0.2s, color 0.2s; }
+    .process-step:hover { background: var(--ink); color: var(--bg); }
+    .process-step:hover .step-p { color: rgba(230,210,170,0.7); }
+    .step-icon { font-size: 26px; margin-bottom: 14px; display: block; }
+    .step-num { font-family: 'Courier Prime', monospace; font-size: 9px; letter-spacing: 0.25em; color: var(--red); margin-bottom: 8px; }
+    .process-step:hover .step-num { color: rgba(255,255,255,0.4); }
+    .process-step h4 { font-family: 'Oswald', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 10px; }
+    .step-p { font-size: 11.5px; line-height: 1.7; color: var(--muted); }
+
+    /* LIGHTBOX */
+    .lightbox { display: none; position: fixed; inset: 0; z-index: 5000; background: rgba(28,18,8,0.95); align-items: center; justify-content: center; padding: 40px; backdrop-filter: blur(8px); }
+    .lightbox.open { display: flex; }
+    .lightbox-inner { max-width: 1100px; width: 100%; position: relative; }
+    .lightbox-inner img, .lightbox-inner video { width: 100%; border: 2px solid var(--border); max-height: 80vh; object-fit: contain; }
+    .lightbox-close { position: fixed; top: 24px; right: 32px; font-family: 'Courier Prime', monospace; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); background: none; border: none; cursor: none; }
+    .lightbox-close:hover { color: var(--red); }
+    .lightbox-caption { margin-top: 20px; text-align: center; }
+    .lightbox-caption h3 { font-family: 'Abril Fatface', serif; font-size: 22px; text-transform: uppercase; margin-bottom: 6px; color: var(--bg); }
+    .lightbox-caption p { font-family: 'Courier Prime', monospace; font-size: 10px; letter-spacing: 0.15em; color: var(--muted); text-transform: uppercase; }
+
+    /* FEEDBACK */
+    .feedback-section { background: var(--paper); border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+    .feedback-inner { max-width: 860px; }
+    .feedback-card { background: var(--bg); border: 1px solid var(--border); border-left: 4px solid var(--gold); padding: 36px 44px; position: relative; margin-bottom: 20px; transition: border-left-color 0.3s; }
+    .feedback-card:hover { border-left-color: var(--red); }
+    .feedback-quote-mark { font-family: 'Abril Fatface', serif; font-size: 100px; line-height: 0.6; color: var(--gold); opacity: 0.2; position: absolute; top: 24px; left: 28px; user-select: none; }
+    .feedback-text { font-family: 'Special Elite', cursive; font-size: 17px; line-height: 1.75; color: var(--ink); margin-bottom: 20px; padding-left: 20px; }
+    .feedback-meta { display: flex; justify-content: space-between; align-items: center; padding-left: 20px; flex-wrap: wrap; gap: 12px; }
+    .feedback-author { font-family: 'Courier Prime', monospace; font-size: 10px; letter-spacing: 0.12em; color: var(--gold); text-transform: uppercase; }
+    .feedback-author span { display: block; color: var(--muted); font-size: 10px; margin-top: 3px; }
+    .feedback-stars { color: var(--gold); font-size: 13px; letter-spacing: 2px; }
+    .feedback-context { background: var(--bg); border: 1px solid var(--border); padding: 28px 36px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .feedback-stat { text-align: center; }
+    .feedback-stat-value { font-family: 'Abril Fatface', serif; font-size: 30px; color: var(--red); margin-bottom: 4px; }
+    .feedback-stat-label { font-family: 'Courier Prime', monospace; font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); }
+
+    /* REFLECTION */
+    .reflection-section { background: var(--ink); color: var(--bg); padding: 80px 48px; }
+    .reflection-inner { max-width: 900px; margin: 0 auto; }
+    .reflection-label { font-family: 'Oswald', sans-serif; font-size: 9px; letter-spacing: 0.4em; text-transform: uppercase; color: var(--bg); border: 1px solid rgba(255,255,255,0.25); padding: 4px 14px; display: inline-block; margin-bottom: 20px; }
+    .reflection-title { font-family: 'Abril Fatface', serif; font-size: clamp(38px, 4.5vw, 62px); font-weight: 400; text-transform: uppercase; line-height: 1.0; margin-bottom: 40px; }
+    .reflection-title .accent { color: #d4a060; }
+    .reflection-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+    .reflection-col p { font-family: 'Courier Prime', monospace; font-size: 14px; line-height: 1.85; color: rgba(230,210,170,0.85); margin-bottom: 18px; }
+    .reflection-col p strong { color: var(--bg); }
+    .reflection-pull { grid-column: 1 / -1; text-align: center; border-top: 1px solid rgba(255,255,255,0.15); border-bottom: 1px solid rgba(255,255,255,0.15); padding: 28px 0; margin-top: 12px; }
+    .reflection-pull blockquote { font-family: 'Special Elite', cursive; font-size: clamp(16px, 2.2vw, 24px); line-height: 1.5; color: #d4a060; max-width: 680px; margin: 0 auto; }
+
+    /* CONTACT */
+    .contact { min-height: 50vh; display: flex; flex-direction: column; justify-content: center; max-width: 800px; }
+    .contact-title { font-family: 'Abril Fatface', serif; font-size: clamp(44px, 6vw, 82px); font-weight: 400; text-transform: uppercase; line-height: 0.95; margin-bottom: 40px; }
+    .contact-title .accent { color: var(--red); }
+    .contact-row { display: flex; gap: 2px; flex-wrap: wrap; margin-bottom: 40px; }
+    .contact-item { background: var(--paper); border: 1px solid var(--border); padding: 16px 24px; text-decoration: none; transition: background 0.15s; }
+    .contact-item:hover { background: var(--ink); }
+    .contact-item:hover .contact-item-label, .contact-item:hover .contact-item-value { color: var(--bg); }
+    .contact-item-label { font-family: 'Courier Prime', monospace; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--red); margin-bottom: 4px; }
+    .contact-item-value { font-size: 13px; color: var(--ink); font-family: 'Courier Prime', monospace; }
+    .cta-btn { display: inline-flex; align-items: center; gap: 12px; background: var(--ink); color: var(--bg); font-family: 'Oswald', sans-serif; font-size: 13px; letter-spacing: 0.18em; text-transform: uppercase; font-weight: 600; padding: 16px 36px; text-decoration: none; border: none; cursor: none; transition: background 0.15s, transform 0.15s; }
+    .cta-btn:hover { background: var(--red); transform: translateY(-2px); }
+    .cta-btn svg { transition: transform 0.15s; }
+    .cta-btn:hover svg { transform: translateX(4px); }
+
+    /* FOOTER */
+    footer { padding: 32px 48px; border-top: 3px solid var(--ink); display: flex; justify-content: space-between; align-items: center; background: var(--ink); }
+    footer p { font-family: 'Courier Prime', monospace; font-size: 10px; letter-spacing: 0.15em; color: rgba(230,210,170,0.5); }
+    footer a { color: #d4a060; text-decoration: none; }
+    .footer-accent { font-family: 'Special Elite', cursive; font-size: 11px; color: rgba(230,210,170,0.7); }
+
+    /* FADE IN */
+    .fade-in { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .fade-in.visible { opacity: 1; transform: none; }
+
+    @media (max-width: 900px) {
+      .nav-main { padding: 10px 20px; }
+      section { padding: 60px 20px; }
+      .hero { padding: 0 20px 56px; }
+      .about { grid-template-columns: 1fr; gap: 40px; }
+      .project-layout, .project-layout.reverse { grid-template-columns: 1fr; }
+      .project-layout.reverse .project-content { order: unset; border-left: none; border-right: none; }
+      .project-visual { min-height: 260px; }
+      .project-subsections { grid-template-columns: 1fr; }
+      .project-sub { border-right: none; border-bottom: 1px solid var(--border); }
+      .process-steps { grid-template-columns: 1fr 1fr; }
+      .gallery-masonry { columns: 1; }
+      .gallery-header { flex-direction: column; align-items: flex-start; gap: 20px; }
+      .reflection-columns { grid-template-columns: 1fr; }
+      footer { padding: 24px 20px; flex-direction: column; gap: 12px; text-align: center; }
+      .hero-stamp { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-masthead-top">Est. 2021 · Computer Animation & Visual Effects · United Kingdom</div>
+  <div class="nav-main">
+    <div class="nav-logo">
+      Abhideep Anilkumar
+      <span>3D Artist · VFX · Look Development</span>
+    </div>
+    <div class="nav-links">
+      <a href="#about">About</a>
+      <a href="#work">Work</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#reflection">Reflection</a>
+      <a href="#feedback">Feedback</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-vol">Vol. IV · Portfolio Edition</div>
+  <div class="hero-date-bar">United Kingdom<br>2024–2025</div>
+  <div class="hero-edition">Special Edition · Digital Environments</div>
+  <h1>Making<br><span class="italic-word">Worlds</span><br>From Code</h1>
+  <div class="hero-sub">
+    <p class="hero-desc">3D Artist specialising in environment modelling, look development, and visual effects — crafting immersive digital spaces with cinematic precision.</p>
+    <div class="hero-stamp">Pure<br>Craft<br>★<br>Hi-Poly<br>Standard</div>
+  </div>
+</div>
+
+<hr class="thick-rule" style="margin:0 48px;">
+<hr class="thin-rule" style="margin:2px 48px 0;">
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about fade-in">
+    <div class="about-text">
+      <div class="section-label">About Me</div>
+      <h2 class="section-title" style="margin-bottom:28px;">Crafting Detail.<br>Building Worlds.</h2>
+      <p>I'm a Computer Animation & Visual Effects artist with a passion for <strong>environment modelling</strong> and photorealistic rendering. My work lives at the intersection of technical skill and artistic vision — from hi-poly hero assets to full scene look development.</p>
+      <p>Whether I'm building a complex organic environment for a studio pipeline or a stylised world for a personal project, I obsess over the details that make a viewer say <strong>"wait — is that real?"</strong></p>
+      <p>Based in the UK. Open to studio work, freelance collaborations, and favours for friends.</p>
+    </div>
+    <div>
+      <div class="section-label">Skills & Tools</div>
+      <div class="skills-grid">
+        <div class="skill-chip"><span>🌿</span>Environment Modelling</div>
+        <div class="skill-chip"><span>✨</span>VFX & Simulation</div>
+        <div class="skill-chip"><span>💡</span>Look Development</div>
+        <div class="skill-chip"><span>🎞</span>Compositing</div>
+        <div class="skill-chip"><span>🧊</span>Maya / Blender</div>
+        <div class="skill-chip"><span>🔮</span>Houdini</div>
+        <div class="skill-chip"><span>🎨</span>Substance Painter</div>
+        <div class="skill-chip"><span>🖥</span>Nuke / After Effects</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="ornament"><span>✦ ✦ ✦</span></div>
+
+<!-- WORK -->
+<section id="work" style="padding-top:56px;padding-bottom:0;">
+  <div class="work-header fade-in">
+    <div>
+      <div class="section-label red">Selected Projects</div>
+      <h2 class="section-title">The Work</h2>
+    </div>
+    <p class="work-count">2 projects · environment modelling, VFX, favoured commissions</p>
+  </div>
+
+  <!-- PROJECT 1 -->
+  <div class="project-block fade-in" id="card1">
+    <div class="project-headline-bar">
+      <span class="project-num-tag">01 / 02 · Favour Commission</span>
+      <span class="project-type-stamp favour">Favour Commission</span>
+    </div>
+    <div class="project-layout">
+      <div class="project-content">
+        <div class="project-kicker">Environment Modelling · Blender · Cycles</div>
+        <h3 class="project-title">The Grassy Room</h3>
+        <p class="project-body">A studio friend needed a high-quality <strong>exemplar environment model</strong> to demonstrate hi-poly modelling standards to their team — a reference piece for pipeline onboarding and asset benchmarking. I built this as a favour: a fully realised interior room overtaken by organic growth, lush procedural grasses, and volumetric lighting.</p>
+        <p class="project-body">The scene features custom-sculpted grass blades using Blender's geometry nodes, hand-painted tileable moss and soil textures in Substance Painter, and a final render pipeline set up in Cycles with HDRI lighting for maximum realism. Every surface tells a story of slow organic reclamation.</p>
+        <p class="project-note">Delivered as a favour — no charge. Pure craft.</p>
+        <div class="project-tags">
+          <span class="detail-tag">Blender</span>
+          <span class="detail-tag">Geometry Nodes</span>
+          <span class="detail-tag">Substance Painter</span>
+          <span class="detail-tag">Cycles Render</span>
+          <span class="detail-tag">Hi-Poly Modelling</span>
+          <span class="detail-tag">Look Development</span>
+        </div>
+      </div>
+      <div class="project-visual">
+        <img src="/mnt/user-data/uploads/Grassy_Room.png" alt="The Grassy Room" />
+      </div>
+    </div>
+    <div class="project-subsections">
+      <div class="project-sub">
+        <div class="sub-label validate">Project Validation</div>
+        <div class="sub-title">Why This Mattered</div>
+        <p class="sub-body">This commission came directly from a working studio professional — not a brief, not a grade, but a real request for a real pipeline. The ask itself validated the work: a senior artist needed something they could show their team as the <strong>standard to meet</strong>. That's a live industry brief, not an academic exercise. The fact that it became a genuine reference piece inside an active studio environment confirmed the technical level was production-ready.</p>
+      </div>
+      <div class="project-sub">
+        <div class="sub-label bts">Behind The Scenes</div>
+        <div class="sub-title">How It Was Built</div>
+        <ul class="sub-list">
+          <li>Began with a real-room photo reference board — window light angles, moss growth patterns, dust accumulation</li>
+          <li>Blocked proxy geometry first, then rebuilt hi-poly layer by layer for every surface</li>
+          <li>Grass blades hand-designed via Geometry Nodes — individual variation, not instanced clones</li>
+          <li>Soil and moss textures painted in Substance Painter using height-driven layering</li>
+          <li>Six HDRI tests before settling on the final window-bounce lighting setup</li>
+          <li>Cycles render with denoising pass — composited in Blender's native compositor</li>
+        </ul>
+      </div>
+      <div class="project-sub">
+        <div class="sub-label outcomes">Outcomes</div>
+        <div class="sub-title">What It Achieved</div>
+        <ul class="sub-list">
+          <li>Became a <strong>live reference piece</strong> inside the studio's modelling pipeline</li>
+          <li>Studio lead described it as having "a genuinely cinematic quality"</li>
+          <li>Demonstrated independent delivery — zero back-and-forth required</li>
+          <li>Confirmed readiness for hi-poly production standards in a real studio context</li>
+          <li>Received 5-star peer recognition — unsolicited, written testimonial provided</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROJECT 2 -->
+  <div class="project-block fade-in" id="card2" style="margin-top:2px;">
+    <div class="project-headline-bar">
+      <span class="project-num-tag">02 / 02 · Personal Project</span>
+      <span class="project-type-stamp personal">Personal Project</span>
+    </div>
+    <div class="project-layout reverse">
+      <div class="project-content">
+        <div class="project-kicker">VFX · Houdini · Maya · Nuke · ACES Pipeline</div>
+        <h3 class="project-title">Neon City: Rain District</h3>
+        <p class="project-body">A self-initiated visual effects environment project — a rain-soaked <strong>cyberpunk cityscape</strong> built entirely from scratch as a personal technical challenge. The goal was to push my Houdini and Maya pipeline skills through the creation of a full VFX-ready city block with procedural rain simulation, wet-surface shaders, and neon light glow effects.</p>
+        <p class="project-body">The scene uses a custom Houdini simulation for rain collision dynamics, with SOP-level instancing for the building geometry and a full ACES colour pipeline for the final composite in Nuke. The atmospheric glow and lens flare are practical — achieved with layered transparent geometry rather than post-process faking.</p>
+        <p class="project-note">Personal study in procedural VFX pipeline.</p>
+        <div class="project-tags">
+          <span class="detail-tag">Houdini</span>
+          <span class="detail-tag">Maya</span>
+          <span class="detail-tag">Nuke</span>
+          <span class="detail-tag">ACES Pipeline</span>
+          <span class="detail-tag">VFX Simulation</span>
+          <span class="detail-tag">Procedural FX</span>
+        </div>
+      </div>
+      <div class="project-visual">
+        <div class="project-visual-placeholder">
+          <div class="scene-city" id="cityScene">
+            <div class="neon-line"></div>
+            <div class="rain" id="rainContainer"></div>
+            <div class="label">Neon City — VFX Environment</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="project-subsections">
+      <div class="project-sub">
+        <div class="sub-label validate">Project Validation</div>
+        <div class="sub-title">Why This Mattered</div>
+        <p class="sub-body">Self-directed projects are how skills are honestly measured — there's no lecturer safety net, no mark scheme to reverse-engineer. Neon City was set as a deliberate technical gauntlet: to build a <strong>multi-software VFX pipeline</strong> from scratch, the kind of pipeline studios actually use. The decision to pursue ACES colour management and practical glow geometry rather than post-process shortcuts was a deliberate choice to work at industry standards, not student standards.</p>
+      </div>
+      <div class="project-sub">
+        <div class="sub-label bts">Behind The Scenes</div>
+        <div class="sub-title">How It Was Built</div>
+        <ul class="sub-list">
+          <li>Building layout designed in Maya with SOP-level Houdini instancing for efficient scene management</li>
+          <li>Rain dynamics simulated procedurally in Houdini — splash collisions, rivulets, surface interaction</li>
+          <li>Wet-surface shaders built with height-dependent roughness maps and real-world IOR values</li>
+          <li>Full ACES colour pipeline configured across Maya, Houdini, and Nuke</li>
+          <li>Neon glow achieved with practical layered transparent geometry — not a post-process bloom</li>
+          <li>Final composite assembled in Nuke with multi-pass EXR workflow</li>
+        </ul>
+      </div>
+      <div class="project-sub">
+        <div class="sub-label outcomes">Outcomes</div>
+        <div class="sub-title">What It Achieved</div>
+        <ul class="sub-list">
+          <li>End-to-end pipeline built <strong>independently</strong> — from DCC to final composite</li>
+          <li>First project to use full ACES colour management — a transferable industry skill</li>
+          <li>Developed fluency in Houdini procedural simulation applicable to effects roles</li>
+          <li>Demonstrated ability to plan and deliver a multi-tool production workflow solo</li>
+          <li>Portfolio anchor showing range beyond environment modelling into FX and comp</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery" style="padding-top:72px;">
+  <hr class="double-rule" style="margin-bottom:56px;">
+  <div class="gallery-header fade-in">
+    <div>
+      <div class="section-label">Personal Works</div>
+      <h2 class="section-title">The Gallery</h2>
+    </div>
+    <div class="gallery-filter">
+      <button class="filter-btn active" onclick="filterGallery('all', this)">All</button>
+      <button class="filter-btn" onclick="filterGallery('render', this)">Renders</button>
+      <button class="filter-btn" onclick="filterGallery('animation', this)">Animations</button>
+    </div>
+  </div>
+  <div class="gallery-masonry fade-in" id="galleryGrid">
+    <div class="gallery-item" data-type="render" onclick="openLightbox('img','Grassy_Room.png','The Grassy Room','Favour Commission · Environment · Blender · Cycles')">
+      <img src="/mnt/user-data/uploads/Grassy_Room.png" alt="The Grassy Room" loading="lazy"/>
+      <div class="gallery-badge">Featured</div>
+      <div class="gallery-overlay">
+        <div class="gallery-overlay-title">The Grassy Room</div>
+        <div class="gallery-overlay-sub">Favour Commission · Environment · Blender</div>
+      </div>
+    </div>
+    <div class="gallery-item" data-type="render" onclick="openLightbox('img','Coffee_shop.png','Coffee Shop Scene','Isometric Low-Poly Environment · Blender · Cycles')">
+      <img src="/mnt/user-data/uploads/Coffee_shop.png" alt="Coffee Shop" loading="lazy"/>
+      <div class="gallery-badge">Render</div>
+      <div class="gallery-overlay">
+        <div class="gallery-overlay-title">Coffee Shop Scene</div>
+        <div class="gallery-overlay-sub">Isometric Low-Poly · Blender</div>
+      </div>
+    </div>
+    <div class="gallery-item" data-type="animation" onclick="openLightbox('video','/mnt/user-data/uploads/0001-0137.mp4','Animation Reel — 0001 to 0137','3D Animation · Personal Work')">
+      <video src="/mnt/user-data/uploads/0001-0137.mp4" muted loop autoplay playsinline></video>
+      <div class="gallery-badge video-badge">▶ Animation</div>
+      <div class="gallery-overlay">
+        <div class="gallery-overlay-title">Animation Sequence</div>
+        <div class="gallery-overlay-sub">3D Animation · Personal Work</div>
+      </div>
+    </div>
+    <div class="gallery-item" data-type="render" onclick="openLightbox('img','telephone.png','Retro Telephone Still Life','Product Render · Stylised Props · Blender')">
+      <img src="/mnt/user-data/uploads/telephone.png" alt="Retro Telephone" loading="lazy"/>
+      <div class="gallery-badge">Render</div>
+      <div class="gallery-overlay">
+        <div class="gallery-overlay-title">Retro Telephone Still Life</div>
+        <div class="gallery-overlay-sub">Stylised Props · Blender</div>
+      </div>
+    </div>
+    <div class="gallery-item" data-type="animation" onclick="openLightbox('video','/mnt/user-data/uploads/1.mp4','Motion Study','3D Animation · VFX · Personal Work')">
+      <video src="/mnt/user-data/uploads/1.mp4" muted loop autoplay playsinline></video>
+      <div class="gallery-badge video-badge">▶ Animation</div>
+      <div class="gallery-overlay">
+        <div class="gallery-overlay-title">Motion Study</div>
+        <div class="gallery-overlay-sub">3D Animation · VFX</div>
+      </div>
+    </div>
+    <div class="gallery-item" data-type="render" onclick="openLightbox('img','Keyboard.png','Pastel Mechanical Keyboard','Product Visualisation · Hard Surface · Blender')">
+      <img src="/mnt/user-data/uploads/Keyboard.png" alt="Pastel Mechanical Keyboard" loading="lazy"/>
+      <div class="gallery-badge">Render</div>
+      <div class="gallery-overlay">
+        <div class="gallery-overlay-title">Pastel Mechanical Keyboard</div>
+        <div class="gallery-overlay-sub">Hard Surface · Product Viz · Blender</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+  <button class="lightbox-close" onclick="closeLightbox()">✕ Close</button>
+  <div class="lightbox-inner">
+    <div id="lightboxMedia"></div>
+    <div class="lightbox-caption">
+      <h3 id="lightboxTitle"></h3>
+      <p id="lightboxSub"></p>
+    </div>
+  </div>
+</div>
+
+<!-- PROCESS -->
+<section id="process" class="process">
+  <div class="process-inner fade-in">
+    <div class="section-label" style="display:block;text-align:center;margin-bottom:16px;">How I Work</div>
+    <h2 class="process-title">The Process</h2>
+    <div class="process-steps">
+      <div class="process-step">
+        <span class="step-icon">🔍</span>
+        <div class="step-num">01</div>
+        <h4>Research & Reference</h4>
+        <p class="step-p">I build thorough reference boards before touching any software. Real-world materials, lighting conditions, and organic references ground everything in reality.</p>
+      </div>
+      <div class="process-step">
+        <span class="step-icon">🧱</span>
+        <div class="step-num">02</div>
+        <h4>Block & Model</h4>
+        <p class="step-p">Starting with rough proxy geometry, I establish scene scale and proportion before committing to hi-poly detail work and final topology.</p>
+      </div>
+      <div class="process-step">
+        <span class="step-icon">🎨</span>
+        <div class="step-num">03</div>
+        <h4>Texture & Shade</h4>
+        <p class="step-p">Every material is built with physically-based workflows — hand-painted maps, procedural layering, and real-world measured values where possible.</p>
+      </div>
+      <div class="process-step">
+        <span class="step-icon">💫</span>
+        <div class="step-num">04</div>
+        <h4>Light & Render</h4>
+        <p class="step-p">Lighting is storytelling. I craft final renders that communicate mood and depth, with a full compositing pass to bring everything together.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REFLECTION -->
+<section id="reflection" class="reflection-section">
+  <div class="reflection-inner fade-in">
+    <div class="reflection-label">Critical Reflection</div>
+    <h2 class="reflection-title">Looking Back,<br>Moving <span class="accent">Forward.</span></h2>
+    <div class="reflection-columns">
+      <div class="reflection-col">
+        <p>The Grassy Room and Neon City sit at opposite ends of my process — one organic, one procedural — and together they represent something more honest than a highlight reel. They show what I actually spend time on: the unglamorous repetition of reference-gathering, the frustration of a shader that doesn't behave, the quiet satisfaction of a grass blade that sways the way it should. <strong>Both projects taught me that quality is mostly a patience problem.</strong></p>
+        <p>The Grassy Room pushed me hardest on the things I thought I already knew. I had done foliage before, but building it to a standard that a working studio would point at and say "that's the bar" — that required me to throw out my first approach entirely and start again from photo reference. It was the first time a deadline wasn't set by a university, and that absence of external pressure revealed something uncomfortable: I needed to build my own standards, not just meet someone else's.</p>
+      </div>
+      <div class="reflection-col">
+        <p>Neon City was a different kind of challenge. The technical pipeline — Houdini into Maya into Nuke with full ACES colour management — was deliberately harder than it needed to be. I chose it that way. The industry interview feedback I received later pointed out that I hadn't talked about real experience or industry contacts, and that stung because it was accurate. <strong>Neon City was my answer to that gap: proof that I can build a production pipeline independently, even if I haven't built it inside a studio yet.</strong></p>
+        <p>What I've learned across both is that the work I'm most proud of shares one quality: nothing in it was faked. No post-process shortcuts, no borrowed assets, no cheats. The glow in the city scene is geometry. The grass is individual blades. That's not efficiency — it's stubbornness — but it's the kind of stubbornness that matters when you're trying to learn a craft rather than simulate having learned it. The question I'm asking myself now isn't "what can I make?" but "what am I still refusing to shortcut?"</p>
+      </div>
+      <div class="reflection-pull">
+        <blockquote>"The question I'm asking myself now isn't what can I make — it's what am I still refusing to shortcut."</blockquote>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEEDBACK -->
+<section id="feedback" class="feedback-section">
+  <div class="feedback-inner fade-in">
+    <div class="section-label gold">Feedback & Recognition</div>
+    <h2 class="section-title" style="margin-bottom:14px;">What People <span style="font-family:'Special Elite',cursive;color:var(--gold);">Said</span></h2>
+    <p style="font-size:14px;color:var(--muted);line-height:1.7;margin-bottom:40px;max-width:600px;font-family:'Courier Prime',monospace;">Honest feedback is how I grow. Below is feedback from a university-arranged industry interview, alongside a response from the studio friend I created the Grassy Room environment for.</p>
+
+    <div class="feedback-card" style="margin-bottom:20px;">
+      <div class="feedback-quote-mark">"</div>
+      <div style="display:inline-block;font-family:'Courier Prime',monospace;font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:var(--bg);background:var(--gold);padding:4px 12px;margin-bottom:20px;">University Industry Interview</div>
+      <p class="feedback-text" style="margin-bottom:12px;">
+        <strong style="font-style:normal;font-family:'Courier Prime',monospace;font-size:10px;letter-spacing:0.1em;color:var(--gold);display:block;margin-bottom:8px;">Part A — Research Depth · 4/5</strong>
+        I would have liked to have seen you go deeper into research for those companies and production houses recruiting at the moment — regarding what job titles they are specifically recruiting for.
+      </p>
+      <p class="feedback-text" style="margin-bottom:12px;">
+        <strong style="font-style:normal;font-family:'Courier Prime',monospace;font-size:10px;letter-spacing:0.1em;color:var(--gold);display:block;margin-bottom:8px;">Part B — Self Awareness · 10/15</strong>
+        Good to see the awareness of your current abilities and strengths and how you plan to overcome these. I am unsure what job role and advert you are referring to with these skills needed. Very best to you in your future career.
+      </p>
+      <p class="feedback-text">You did not mention any part-time or volunteering work or any industry experience. You also didn't once mention how important it is to get industry experience, networking, or having contacts in the industry.</p>
+      <div class="feedback-meta">
+        <div class="feedback-author">Industry Interviewer<span>University-Arranged Interview · 2024/25</span></div>
+        <div style="font-family:'Courier Prime',monospace;font-size:11px;color:var(--gold);letter-spacing:0.1em;">14 / 20</div>
+      </div>
+    </div>
+
+    <div class="feedback-card" style="border-left-color:var(--green);">
+      <div class="feedback-quote-mark" style="color:var(--green);">"</div>
+      <div style="display:inline-block;font-family:'Courier Prime',monospace;font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:var(--bg);background:var(--green);padding:4px 12px;margin-bottom:20px;">The Grassy Room — Studio Feedback</div>
+      <p class="feedback-text">I asked Abhideep to create an exemplar environment model for our studio — something the team could reference for hi-poly modelling standards. What he delivered completely exceeded what I expected from a favour. The scene has a genuinely cinematic quality to it; the atmospheric lighting, the way the foliage layers and catches the light from the window, the wildflowers on the ground — it felt like a real space. It's become a genuine reference piece in our pipeline. His ability to work independently and deliver at this level without any back-and-forth is exactly the kind of reliability studios look for.</p>
+      <div class="feedback-meta">
+        <div class="feedback-author">Studio Friend & Collaborator<span>Grassy Room Exemplar Commission · Personal Favour · 2024</span></div>
+        <div class="feedback-stars" style="color:var(--green);">★★★★★</div>
+      </div>
+    </div>
+
+    <div class="feedback-context">
+      <div class="feedback-stat">
+        <div class="feedback-stat-value">4/5</div>
+        <div class="feedback-stat-label">Research Depth</div>
+      </div>
+      <div class="feedback-stat">
+        <div class="feedback-stat-value">10/15</div>
+        <div class="feedback-stat-label">Self Awareness Score</div>
+      </div>
+      <div class="feedback-stat">
+        <div class="feedback-stat-value">★★★★★</div>
+        <div class="feedback-stat-label">Studio Delivery</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact fade-in">
+    <div class="section-label">Get In Touch</div>
+    <h2 class="contact-title">Let's Build<br>Something <span class="accent">Real.</span></h2>
+    <div class="contact-row">
+      <a class="contact-item" href="mailto:ABHIDEEPANILKUMAR2@gmail.com">
+        <div class="contact-item-label">Email</div>
+        <div class="contact-item-value">ABHIDEEPANILKUMAR2@gmail.com</div>
+      </a>
+      <a class="contact-item" href="tel:07554468553">
+        <div class="contact-item-label">Phone</div>
+        <div class="contact-item-value">07554 468 553</div>
+      </a>
+      <a class="contact-item" href="#">
+        <div class="contact-item-label">Location</div>
+        <div class="contact-item-value">United Kingdom</div>
+      </a>
+      <a class="contact-item" href="#">
+        <div class="contact-item-label">Available For</div>
+        <div class="contact-item-value">Studio & Freelance Work</div>
+      </a>
+    </div>
+    <a class="cta-btn" href="mailto:ABHIDEEPANILKUMAR2@gmail.com">
+      Send a Message
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+      </svg>
+    </a>
+  </div>
+</section>
+
+<footer>
+  <p>© 2025 — Abhideep Anilkumar</p>
+  <p class="footer-accent">Made with obsessive attention to detail.</p>
+  <p style="font-family:'Courier Prime',monospace;font-size:10px;color:rgba(230,210,170,0.5);">Portfolio v05 · <a href="https://www.framer.com" target="_blank">Framer</a></p>
+</footer>
+
+<script>
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cursor.style.left = mx+'px'; cursor.style.top = my+'px'; });
+  function animRing() { rx += (mx - rx) * 0.15; ry += (my - ry) * 0.15; ring.style.left = rx+'px'; ring.style.top = ry+'px'; requestAnimationFrame(animRing); }
+  animRing();
+  document.querySelectorAll('a, button, .project-block, .gallery-item').forEach(el => {
+    el.addEventListener('mouseenter', () => { cursor.style.width='16px'; cursor.style.height='16px'; ring.style.width='48px'; ring.style.height='48px'; });
+    el.addEventListener('mouseleave', () => { cursor.style.width='8px'; cursor.style.height='8px'; ring.style.width='32px'; ring.style.height='32px'; });
+  });
+  document.querySelectorAll('.project-block').forEach(card => {
+    card.addEventListener('mousemove', e => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
+      card.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
+    });
+  });
+  (function buildCity() {
+    const scene = document.getElementById('cityScene');
+    if (!scene) return;
+    [{w:60,h:240,l:5},{w:80,h:180,l:80},{w:50,h:300,l:170},{w:90,h:200,l:230},{w:65,h:260,l:330},{w:75,h:160,l:410},{w:55,h:220,l:490}].forEach(d => {
+      const b = document.createElement('div');
+      b.className = 'building';
+      b.style.cssText = `width:${d.w}px;height:${d.h}px;left:${d.l}px`;
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 3; c++) {
+        if (Math.random() > 0.4) {
+          const w = document.createElement('div'); w.className = 'window';
+          w.style.cssText = `width:8px;height:10px;left:${8+c*18}px;bottom:${20+r*26}px;animation-delay:${Math.random()*4}s;animation-duration:${2+Math.random()*3}s;opacity:${0.3+Math.random()*0.7}`;
+          b.appendChild(w);
+        }
+      }
+      scene.insertBefore(b, scene.querySelector('.neon-line'));
+    });
+    const rain = document.getElementById('rainContainer');
+    for (let i = 0; i < 60; i++) {
+      const d = document.createElement('div'); d.className = 'raindrop';
+      d.style.cssText = `left:${Math.random()*100}%;height:${15+Math.random()*25}px;animation-duration:${0.4+Math.random()*0.6}s;animation-delay:${Math.random()}s;opacity:${0.2+Math.random()*0.4}`;
+      rain.appendChild(d);
+    }
+  })();
+  const observer = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }), { threshold: 0.1 });
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+  function filterGallery(type, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.gallery-item').forEach(item => { item.style.display = (type === 'all' || item.dataset.type === type) ? '' : 'none'; });
+  }
+  function openLightbox(type, src, title, sub) {
+    const lb = document.getElementById('lightbox');
+    document.getElementById('lightboxTitle').textContent = title;
+    document.getElementById('lightboxSub').textContent = sub;
+    document.getElementById('lightboxMedia').innerHTML = type === 'img'
+      ? `<img src="/mnt/user-data/uploads/${src}" alt="${title}" />`
+      : `<video src="${src}" controls autoplay loop style="width:100%;max-height:75vh;"></video>`;
+    lb.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeLightbox(e) {
+    if (e && e.target !== document.getElementById('lightbox') && !e.target.classList.contains('lightbox-close')) return;
+    document.getElementById('lightbox').classList.remove('open');
+    document.getElementById('lightboxMedia').innerHTML = '';
+    document.body.style.overflow = '';
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox({target: document.getElementById('lightbox')}); });
+</script>
+</body>
+</html>
